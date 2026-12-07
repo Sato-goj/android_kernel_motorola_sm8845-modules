@@ -2784,8 +2784,8 @@ def _define_module_for_target_variant_chipset(target, variant, chipset, wonder_e
 
     # Determine wonder support
     deps += select({
-        ":wonder_enabled": ["//motorola/kernel/modules/drivers/wonder:wonder_headers"],
-        "//conditions:default": ["//motorola/kernel/modules/drivers/wonder:wonder_headers"] if wonder_enabled else [],
+        ":wonder_enabled": ["//vendor/motorola/sm8845-modules/motorola/drivers/wonder:wonder_headers"],
+        "//conditions:default": ["//vendor/motorola/sm8845-modules/motorola/drivers/wonder:wonder_headers"] if wonder_enabled else [],
     })
 
     wonder_srcs = "wonder_srcs_{}".format(tvc)

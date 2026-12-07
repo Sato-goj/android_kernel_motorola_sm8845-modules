@@ -1,6 +1,6 @@
 load(":audio_modules.bzl", "audio_modules")
 load(":module_mgr.bzl", "define_target_modules")
-load("//soc-repo:moto_product.bzl", "mmi_product_name")
+load("//vendor/motorola/sm8845:moto_product.bzl", "mmi_product_name")
 
 def define_canoe():
   if mmi_product_name in ["blanc", "vantage", "makalu"]:
