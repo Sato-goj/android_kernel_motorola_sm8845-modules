@@ -19,7 +19,9 @@
  *
  **********************************************************************************/
 
+#include <linux/gpio.h>
 #include <linux/gpio/driver.h>
+#include <linux/version.h>
 #include <linux/module.h>
 #include <linux/of_address.h>
 #include <linux/of_device.h>
@@ -148,7 +150,9 @@ static int st54spi_gpio_dev_release(struct inode *inode, struct file *pfile)
 
 static const struct file_operations st54spi_gpio_dev_fops = {
 	.owner = THIS_MODULE,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 12, 0)
 	.llseek = no_llseek,
+#endif
 	.open = st54spi_gpio_dev_open,
 	.release = st54spi_gpio_dev_release,
 	.unlocked_ioctl = st54spi_gpio_dev_ioctl,
@@ -179,7 +183,11 @@ static int st54spi_gpio_probe(struct platform_device *pdev)
 		return rc;
 	}
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
+	st54spi_gpio_dev->class = class_create("st54spi_gpio");
+#else
 	st54spi_gpio_dev->class = class_create(THIS_MODULE, "st54spi_gpio");
+#endif
 	if (IS_ERR(st54spi_gpio_dev->class)) {
 		rc = PTR_ERR(st54spi_gpio_dev->class);
 		pr_err("%s: Error creating st54spi_gpio_dev->class: %d\n", __func__, rc);
@@ -248,7 +256,11 @@ fail_class_create:
 }
 
 /* This function will be called to remove the character device*/
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
+static void st54spi_gpio_remove(struct platform_device *pdev)
+#else
 static int st54spi_gpio_remove(struct platform_device *pdev)
+#endif
 {
 	struct st54spi_gpio_device *st54spi_gpio_dev;
 	struct device *dev = &pdev->dev;
@@ -266,7 +278,9 @@ static int st54spi_gpio_remove(struct platform_device *pdev)
 		gpio_free(st54spi_gpio_dev->gpiod_reset);
 
 #endif
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 11, 0)
 	return 0;
+#endif
 }
 
 static const struct of_device_id st54spi_gpio_of_match[] = {
